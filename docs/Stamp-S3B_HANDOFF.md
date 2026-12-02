@@ -67,7 +67,7 @@
 | D6 | **DISP_CS tied low via 0 Ω (default)**; option CS-G: 0 Ω to G18 (loses J1 pin 11 GPIO18) | GPIO shortfall; one device on the FPC bus; SPI mode 3 |
 | D7 | **G45 10 kΩ pull-down** (strap: low = 3.3 V VDD_SPI); optional eFuse `espefuse.py set_flash_voltage 3.3V` (irreversible) | Boot safety with RS on a strap pin |
 | D8 | Forbid "V" 1.8 V PSRAM parts | G47/G48 must stay 3.3 V |
-| D9 | Buck: JW5712 circuit as in the schematic; alternate MUN3CAD01-SC footprint if space allows | Documented circuit; discrepancy unresolved |
+| D9 | Buck: ~~JW5712~~ → **TPS62840YBGR** (rev B, 2026-12-02); VSET 267 k = 3.3 V; L4/EN as the S3A | The JW5712 has no public ball map and isn't stocked; TPS62840 is documented, stocked, 60 nA Iq |
 | D10 | 4-layer, ~1.0 mm, ENIG, castellated 1.27 mm; π-net fitted 0 Ω/NC/NC, tuned on a VNA | PICO-1 has internal matching; antenna and housing need tuning |
 | D11 | Firmware: PlatformIO `qio_opi`, 8 MB flash, `-DBOARD_HAS_PSRAM`, `-DSTAMP_S3B=1`; ESP-IDF `SPIRAM_MODE_OCT`, 80 MHz; display profile SCK 47 / MOSI 48 / DC 45 / CS −1 / RST −1 / BL 38, SPI mode 3, 40 MHz first | Firmware side of D4–D6 |
 | D12 | Runtime S3A/S3B detection through PSRAM size (8 MB) | One firmware image for both |
@@ -98,12 +98,46 @@
    - Castellation DFM at 1.27 mm still open.
 8. 3V3 drop during Wi-Fi TX with PSRAM active on the 0.6 A buck.
 9. No FCC/CE certification: personal/dev use unless tested.
-10. **JW5712 (U4):** WLCSP8, 1.6 × 0.9 mm per JoulWatt.
+10. ~~**JW5712 (U4):**~~ **Resolved:** replaced by TPS62840YBGR (D9 rev B). Old note: WLCSP8, 1.6 × 0.9 mm per JoulWatt.
     - Ball map not found in any datasheet we could reach. Schematic pin numbers 1–8 are placeholders.
     - Not found at LCSC.
     - Decide: get the datasheet, or switch to a stocked ultra-low-Iq buck (needs Dale's OK; changes D9).
-11. **AW35122FDR (U2):** FCDFN 1×1-4L; pin numbers 1–4 in the schematic are placeholders. Get DS_AW35122 from Awinic.
-12. **Footprints still [U]:** J2 USB-C, J1/J3 FPC, L5 CMC, F1 PPTC, S1 button, ANT1, U2, U4. MPNs come from the S3A measurements.
+11. ~~**AW35122FDR (U2):**~~ **Resolved 2026-12-02** from the Awinic datasheet (LCSC C5125911):
+    - Terminals in top view: A1 OUT, A2 IN, B1 GND, B2 EN. EN has a 7.1 MΩ internal pull-down; VIH is 1.2 V.
+    - Land: 4 × Ø0.23 mm NSMD pads at 0.5 mm pitch.
+    - Footprint `Awinic_FCDFN-4_1x1mm_P0.5mm`.
+    - Note: Awinic recommends C_OUT 0.1–1 µF, but the S3A fits C17 = 10 µF on BL_3V3. Kept as the S3A does [M5]; check the switch-on slew at bring-up.
+12. **Footprints, updated 2026-12-02.** Now resolved from manufacturer drawings:
+    - **J1/J3:** HDGC 0.5K-HX drawing; land table A/B/E/F per pin count.
+    - **L5:** Sunlord SDCW2012-2-900TF (C54888). Land and windings (1)-(2), (4)-(3) per the Sunlord datasheet.
+    - **S1:** XUNPU TS-1088-AR02016 (C720477, JLC basic), 4 × 3 × 2.0 mm.
+    - Only **ANT1** is left. The S3A's 3D (PIFA-style) antenna looks M5-specific: measure it (item 5), or choose a stocked chip antenna in the antenna end.
+    Earlier list: J1/J3 FPC (HDGC 0.5K-HX-8PWB C2919492 / -12PWB; need the drawing), L5 CMC, S1 button, ANT1, U2 AW35122 (LCSC C5125911; need the pin map).
+    - J2 now has a footprint (HRO pattern, see 13). U4 and F1 now have footprints.
+13. **Geometry derived from M5 files (spec §7.1).** Still [U]:
+    - **USB-C MPN:** HRO pattern, but the S3A's tab slots are 0.4 mm wide where HRO uses 0.6 mm.
+    - **M2 hole diameter.**
+    - **Back-side FPC zone and orientation.**
+    - **Antenna size and keep-out.** The top side is held free above y = −6.3.
+      - Provisional split of the antenna end [E][U]: the antenna keep-out covers x ≥ −0.5, and S1 sits top-left (−3.8, −9.3).
+      - J1 and J3 sit side by side on the bottom in M5's Eco1 zone; that's where 15.2 mm of width fits both.
+    - **FPC pin-1 orientation and the exact J1/J3 positions:** measure.
+
+14. **Claudius PCB review (df456e6), handled 2026-12-02:**
+    - **Major: 23 parts on B.Cu.** The module must solder flat by its castellations, and a second assembly side costs more.
+      - **Routing is held** until measurement item 11 (S3A underside) is done. If the underside is bare outside the FPC zone, move everything to the top.
+      - **What-if run** (`S3B_ALL_TOP=1 scripts/gen_pcb.py`): at today's density **13 parts don't fit on the top**: F1, U4, C16, C22, C25, R9–R12, C17, R4, D1, R5.
+      - So single-sided needs a density change: 0201 passives, fewer or larger output caps (e.g. 1 × 22 µF 0603 for C21/C22/C25), and dropping the DNP R11 CS option [E].
+    - **Minor, done:**
+      - Antenna keep-out rule area added: x −6.9…9.5, y −12.5…−7.7, all 4 copper layers; tracks, vias and pours forbidden [E][U: antenna size].
+      - C16 moved to 0603.
+      - The bottom side under J2 is now usable; only J2's tab and peg holes block it.
+    - **Still open:** the U2/J1/J3 footprints. The LCSC datasheets (C5125911, C2919492) need an approval that went unanswered twice.
+
+**Requests (Claudius / Dale), 2026-12-02.** These need web access that waited on an approval:
+1. AW35122FDR datasheet (LCSC C5125911, `lcsc.com/datasheet/C5125911.pdf`): pin numbers for VIN/VOUT/EN/GND and the FCDFN 1×1-4L land pattern.
+2. HDGC 0.5K-HX-8PWB (C2919492) and 0.5K-HX-12PWB drawings: pad pitch/size, mounting tabs, body outline. Needed for the J3/J1 footprints.
+3. An LCSC/JLC-stocked 0402 or 0603 USB 2.0 common-mode choke with its pin-out (L5), and a 4.0 × 3.0 × 2.0 mm tactile switch (S1).
 
 ## 7. Risks (top)
 Host firmware expecting G33–37 for the display; CS-low incompatibility; G45 strap pulled high by a host; RF below the S3A; regulator discrepancy; PSRAM limited to 65 °C (fine for the S3A's 0–40 °C rating); castellation yield; PICO-1 sourcing.
@@ -114,9 +148,13 @@ Host firmware expecting G33–37 for the display; CS-low incompatibility; G45 st
 3. ~~KiCad schematic~~ **Done 2026-12-02 (rev A0).**
    - Files: `scripts/gen_schematic.py` → `hardware/Stamp-S3B.kicad_sch`.
    - Checked by `scripts/check_schematic.py` against the pinmap and spec §4–§6: 134 checks, 0 failures.
-   - Open: U2/U4 pin numbers and footprints (§6 items 10–12).
+   - Open: U2 pin numbers and the footprints in §6 item 12.
+   - Rev B: U4 is the TPS62840; the module edge footprint is derived; 188 checks pass.
 4. ~~Footprint from M5's `Stamp-S3-SMD` + `Stamp-S3-DIP`~~ **In `hardware/lib`** (PR #2). The 2.54 mm DIP is `Stamp-S3_PIN2.54_DIP`.
-5. 4-layer layout; DRC; fab DFM; build 5 units.
+5. 4-layer layout.
+   - **Provisional placement done 2026-12-02** (`hardware/Stamp-S3B.kicad_pcb`, `scripts/gen_pcb.py`): 39/45 parts placed.
+   - DRC: only the 2 J2 front-tab edge errors (§6 item 13) plus unrouted nets.
+   - Next: S3A measurements → footprints in §6 item 12 → route → DRC → fab DFM → build 5 units.
 6. Bring-up B1–B12 (§10 of the spec): continuity, rails, boot/USB, 8 MB PSRAM memtest + 3V3 under TX, 100× G45 strap test with a panel, FPC display at 40/80 MHz, option CS-G, LED/backlight, RF A/B vs the S3A, carrier fit (1.27 SMD, 2.54 DIP, M2), sleep current, 60-min thermal.
 
 ## 9. Files produced (this session)
