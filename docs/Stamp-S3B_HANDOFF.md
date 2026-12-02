@@ -80,7 +80,10 @@
 - Free: **G38, G45, G47, G48 (4)** for six display signals, so RST and CS are handled without a GPIO (D5/D6).
 
 ## 6. Open items (unverified)
-1. PICO-1 **LGA-56 pin numbers** and land pattern; confirm G16–18, G38, G45, G47 and G48 are bonded out on the N8R8. Get Espressif's KiCad library.
+1. ~~PICO-1 **LGA-56 pin numbers** and land pattern; confirm G16–18, G38, G45, G47 and G48 are bonded out on the N8R8. Get Espressif's KiCad library.~~ **Closed 2026-12-02.**
+   - All seven are bonded out.
+   - KiCad 7 symbol and footprint are in `hardware/lib`.
+   - Findings are in `docs/stamp-s3b-pico1-and-measurements.md` §1.
 2. Real S3A measurements: which FPC connector is fitted (J1/J3), its exact position and pin 1; antenna MPN and keep-out; **which regulator is fitted** (JW5712 vs MUN3CAD01-SC); what pads **29/30** connect to (USB D±?) and **31** (GND?).
 3. **CS-tied-low** behaviour on the actual target panel (ST7789-class); SPI mode 3.
 4. PlatformIO board ID `m5stack-stamps3` in the installed espressif32 version.
@@ -94,7 +97,7 @@
 Host firmware expecting G33–37 for the display; CS-low incompatibility; G45 strap pulled high by a host; RF below the S3A; regulator discrepancy; PSRAM limited to 65 °C (fine for the S3A's 0–40 °C rating); castellation yield; PICO-1 sourcing.
 
 ## 8. Next actions (in order)
-1. Pull the Espressif PICO-1 KiCad symbol and footprint; resolve open item 1.
+1. ~~Pull the Espressif PICO-1 KiCad symbol and footprint; resolve open item 1.~~ **Done 2026-12-02.** See `hardware/lib/README.md`; rebuild with `scripts/build_lib.sh`.
 2. Measure a physical Stamp-S3A (open item 2); photograph both sides.
 3. KiCad schematic: power → PICO-1 + EN RC + straps (G0 pull-up, G45 pull-down, G46) → USB-C/ESD/CMC/PPTC → button/LED/AW35122 → FPC J1/J3 with the R_RST/R_CS0/R_CS1/R_SCK options → antenna π-net.
 4. Footprint from M5's `Stamp-S3-SMD` + `Stamp-S3-DIP` (copied exactly, not re-drawn).

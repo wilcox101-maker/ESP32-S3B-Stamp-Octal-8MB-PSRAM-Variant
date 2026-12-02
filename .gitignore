@@ -1,0 +1,20 @@
+# KiCad backups, caches and local state
+*-backups/
+*.kicad_prl
+*.lck
+fp-info-cache
+_autosave-*
+*.bak
+*.000
+\#auto_saved_files\#
+
+# Fabrication outputs are generated; commit only tagged releases under hardware/fab/release-*
+hardware/fab/*
+!hardware/fab/release-*/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+__pycache__/

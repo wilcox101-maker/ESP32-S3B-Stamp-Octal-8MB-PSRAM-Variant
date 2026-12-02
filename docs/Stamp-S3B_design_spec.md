@@ -87,7 +87,11 @@ The positions are from the `Stamp-S3-SMD.kicad_mod` footprint, centred on the mo
 | 16 | +8.89 | G14 | | | | |
 | 17 | +10.16 | G15 | | | | |
 
-- **Required:** copy the pads, castellations and the 2.54 mm DIP drill pattern **exactly** from `M5_Hardware/KiCad/Footprints/M5Stack.pretty/Stamp-S3-SMD.kicad_mod` and `Stamp-S3-DIP.kicad_mod`, never re-drawn. The table above is for checking.
+- **Required:** copy the pads, castellations and DIP drill patterns **exactly** from M5's footprints, never re-drawn. The table above is for checking. All three are in `hardware/lib/Stamp-S3B.pretty/` [M5]:
+  - `Stamp-S3-SMD`: castellations plus pads 29–31.
+  - `Stamp-S3-DIP`: the **1.27 mm** 28-hole DIP, 0.55 mm drill.
+  - `Stamp-S3_PIN2.54_DIP`: the **2.54 mm** pattern, 9 + 6 holes at 1.0 mm drill.
+  - *(Correction 2026-12-02: rev A0 named `Stamp-S3-DIP` as the 2.54 mm source; that file is the 1.27 mm DIP.)*
 - Pads 29–31 aren't named in M5's library. The USB D± assignment for 29/30 is inferred from JP2/JP3 in the schematic. Check continuity on a real S3A before relying on it.
 
 ---
@@ -143,9 +147,15 @@ The display needs six signals (CS, SCK, MOSI, RS, RST, BL) but only four GPIOs a
 ### 6.1 SoC: ESP32-S3-PICO-1-N8R8 [ESP]
 - System-in-package containing the ESP32-S3, a **40 MHz crystal, 8 MB quad SPI flash and 8 MB octal PSRAM**, plus decoupling and RF matching. **SPI voltage is 3.3 V.**
 - Ambient temperature range: **−40 to 65 °C**, or **85 °C with PSRAM ECC enabled at the cost of 1/16 of the PSRAM capacity**. That covers the S3A's 0–40 °C rating [M5].
-- Package: 7 × 7 mm LGA-56 with an exposed pad. **Take pin numbers and the land pattern from Espressif's datasheet §2 and its KiCad library, not from this document** [U].
-- Decoupling: 10 µF + 0.1 µF on 3V3 at the SiP, as the PICO-1 reference schematic recommends [U: copy from datasheet §4].
-- No external crystal, flash or VDD_SPI capacitor network needed (all inside the SiP). This removes X1, C9, C14, L3, C26, C4, C5–C8 and the flash network from the S3A BOM.
+- Package: 7 × 7 mm LGA-56 with an exposed pad (pin 57 = GND), 0.96 mm nominal height, MSL 3 [ESP]. **Symbol and land pattern: `hardware/lib` (`ESP32-S3-PICO-1-N8R8`, `LGA-56-1EP_7x7mm_P0.4mm_EP4x4mm`), from Espressif's KiCad library** [ESP].
+  - Pins used:
+    - CHIP_PU 4, G0 5, G16/17/18 22/23/24, USB 25/26, G21 27, G38 43, G45 51, G47 37, G48 36, LNA_IN 1.
+    - Supplies: VDD3P3 2/3, VDD3P3_RTC 20, VDD3P3_CPU 46, VDDA 55/56.
+  - Pin 28 (G26) and pins 38–42 (G33–37) go to PSRAM.
+  - Details in `docs/stamp-s3b-pico1-and-measurements.md` §1. *(Open item 1 closed 2026-12-02.)*
+- Decoupling: 10 µF + 0.1 µF on 3V3 at the SiP [E]. The datasheet gives no per-pin values: its peripheral schematic shows 22 µF / 0.1 µF without pin assignments [ESP].
+- No external crystal or flash network needed (all inside the SiP). This removes X1, C9, C14, L3, C26, C4, C5–C8 and the flash network from the S3A BOM.
+- **VDD_SPI (pin 29)** is a power **output** (VDD3P3_RTC through RSPI ≈ 14 Ω) [ESP]. Espressif's KiCad symbol marked it no-connect; corrected in `hardware/lib`. Give it a 0402 cap footprint to GND, value per the PICO-1 reference design **[U]**: default 1 µF, DNP-able [E]. Nothing else connects to it.
 
 ### 6.2 Power [M5]
 - **Buck 5 V → 3.3 V:** the schematic shows a **JW5712** (U4), IOUT 0–0.6 A, L4 = MWTC201608S2R2 (2.2 µH, 2016), C16 10 µF + C18 100 nF in, C21/C22/C25 3 × 10 µF + C15 1 nF out, EN = VIN through R16 100 kΩ, VSEL1–3 tied to VIN_5V. The M5 product listing for S007-V033 names a **MUN3CAD01-SC**. **Discrepancy [U]:** the schematic is labelled for the Stamp-S3 and may predate the S3A's regulator change. S3B rev A0 uses the JW5712 circuit, which is fully documented; keep an alternate footprint if space allows.
