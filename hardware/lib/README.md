@@ -17,7 +17,7 @@ Licence texts: [`LICENSES/`](LICENSES/).
 ## Generated project parts (not upstream)
 | File | Contents | Generator |
 |---|---|---|
-| `Stamp-S3B-Parts.kicad_sym` | TPS62840YBG (balls per TI SLVSEC6), AW35122FDR (pin numbers [U]), Stamp-S3 module edge symbol | `scripts/gen_schematic.py` |
+| `Stamp-S3B-Parts.kicad_sym` | TPS62840YBG (balls per TI SLVSEC6), AW35122FDR (terminals per Awinic datasheet V1.0), Stamp-S3 module edge symbol | `scripts/gen_schematic.py` |
 | `Stamp-S3B-Parts.pretty/Awinic_FCDFN-4_1x1mm_P0.5mm` | AW35122FDR land (4 × Ø0.23, 0.5 pitch), Awinic datasheet | `scripts/gen_footprints.py` |
 | `Stamp-S3B-Parts.pretty/HDGC_0.5K-HX-{8,12}PWB_…` | HDGC FPC land per HDGC drawing table | `scripts/gen_footprints.py` |
 | `Stamp-S3B-Parts.pretty/Sunlord_SDCW2012_CMC_2.0x1.2mm` | USB CMC land + winding map, Sunlord datasheet | `scripts/gen_footprints.py` |

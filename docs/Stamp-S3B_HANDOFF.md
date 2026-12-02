@@ -107,6 +107,9 @@
     - Land: 4 × Ø0.23 mm NSMD pads at 0.5 mm pitch.
     - Footprint `Awinic_FCDFN-4_1x1mm_P0.5mm`.
     - Note: Awinic recommends C_OUT 0.1–1 µF, but the S3A fits C17 = 10 µF on BL_3V3. Kept as the S3A does [M5]; check the switch-on slew at bring-up.
+    - **Cross-checked 2026-12-02 (Claudius)** against Awinic AW3512/AW35122 datasheet V1.0 (Jul 2019): pins, pads, 0.05 mm mask, 7.1 MΩ pull-down and VIH 1.2 V all match U2 and its footprint.
+      - Extra: QOD 75 Ω typ (AW35122); t_R 165 µs at 3.6 V. M5 schematics using AW35122FDR (Stick S3, PaperMono) show the same A1/A2/B1/B2 map with 10 µF on the output [M5].
+      - 10 µF inrush ≈ 10 µF × 3.3 V / 165 µs ≈ 0.2 A, well inside the 1.5 A rating; QOD discharges it with τ ≈ 0.75 ms [E].
 12. **Footprints, updated 2026-12-02.** Now resolved from manufacturer drawings:
     - **J1/J3:** HDGC 0.5K-HX drawing; land table A/B/E/F per pin count.
     - **L5:** Sunlord SDCW2012-2-900TF (C54888). Land and windings (1)-(2), (4)-(3) per the Sunlord datasheet.
@@ -132,9 +135,9 @@
       - Antenna keep-out rule area added: x −6.9…9.5, y −12.5…−7.7, all 4 copper layers; tracks, vias and pours forbidden [E][U: antenna size].
       - C16 moved to 0603.
       - The bottom side under J2 is now usable; only J2's tab and peg holes block it.
-    - **Still open:** the U2/J1/J3 footprints. The LCSC datasheets (C5125911, C2919492) need an approval that went unanswered twice.
+    - ~~**Still open:** the U2/J1/J3 footprints.~~ **Done 2026-12-02:** all three from manufacturer drawings (items 11, 12).
 
-**Requests (Claudius / Dale), 2026-12-02.** These need web access that waited on an approval:
+**Requests (Claudius / Dale), 2026-12-02.** ~~These need web access that waited on an approval.~~ **All three answered 2026-12-02** (items 11, 12):
 1. AW35122FDR datasheet (LCSC C5125911, `lcsc.com/datasheet/C5125911.pdf`): pin numbers for VIN/VOUT/EN/GND and the FCDFN 1×1-4L land pattern.
 2. HDGC 0.5K-HX-8PWB (C2919492) and 0.5K-HX-12PWB drawings: pad pitch/size, mounting tabs, body outline. Needed for the J3/J1 footprints.
 3. An LCSC/JLC-stocked 0402 or 0603 USB 2.0 common-mode choke with its pin-out (L5), and a 4.0 × 3.0 × 2.0 mm tactile switch (S1).
@@ -148,7 +151,7 @@ Host firmware expecting G33–37 for the display; CS-low incompatibility; G45 st
 3. ~~KiCad schematic~~ **Done 2026-12-02 (rev A0).**
    - Files: `scripts/gen_schematic.py` → `hardware/Stamp-S3B.kicad_sch`.
    - Checked by `scripts/check_schematic.py` against the pinmap and spec §4–§6: 134 checks, 0 failures.
-   - Open: U2 pin numbers and the footprints in §6 item 12.
+   - ~~Open: U2 pin numbers and the footprints in §6 item 12.~~ Done 2026-12-02.
    - Rev B: U4 is the TPS62840; the module edge footprint is derived; 188 checks pass.
 4. ~~Footprint from M5's `Stamp-S3-SMD` + `Stamp-S3-DIP`~~ **In `hardware/lib`** (PR #2). The 2.54 mm DIP is `Stamp-S3_PIN2.54_DIP`.
 5. 4-layer layout.
