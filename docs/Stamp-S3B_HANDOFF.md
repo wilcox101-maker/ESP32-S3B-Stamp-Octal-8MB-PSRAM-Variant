@@ -1,6 +1,6 @@
 # HANDOFF: Stamp-S3B development (session swap)
 
-**Date:** 2026-12-02 · **Scope:** Stamp-S3B only · **Status:** design spec rev A0 written; nothing built or measured yet
+**Date:** 2026-12-02 · **Scope:** Stamp-S3B only · **Status:** design spec rev A0; KiCad 7 library (PR #2) and **schematic rev A0** (`hardware/Stamp-S3B.kicad_sch`, 134 netlist checks pass) done; layout not started; nothing built or measured yet
 
 **Opener for the new chat:**
 > "HANDOFF: Stamp-S3B. Read the attached handoff (and spec/CSV if attached). Continue from 'Next actions'. This is a standalone development: don't tie it to the Cardputer ADV clone (S3Puter_XL), ReduxOS or any other project."
@@ -89,9 +89,21 @@
 4. PlatformIO board ID `m5stack-stamps3` in the installed espressif32 version.
 5. `espefuse set_flash_voltage` syntax for the S3 in the current esptool.
 6. Sleep current with octal PSRAM (S3A reference: 6.84 µA from VIN_5V).
-7. PICO-1-N8R8 stock at JLC/LCSC (consign if needed); castellation DFM at 1.27 mm.
+7. **PICO-1-N8R8 sourcing (checked 2026-12-02):**
+   - Espressif's forum reports it isn't readily available at DigiKey, Mouser or LCSC. Distributors list 2,000-piece reels.
+   - **Plan B:** bare **ESP32-S3R8**, QFN56 7×7 mm, octal PSRAM inside. LCSC/JLC C2913194, in stock (Extended part).
+     - Needs an external quad flash and the S3A's 40 MHz crystal arrangement.
+     - Same GPIO budget. G47/G48 at 3.3 V (not the R8V).
+     - Only the U1 block of the schematic changes.
+   - Castellation DFM at 1.27 mm still open.
 8. 3V3 drop during Wi-Fi TX with PSRAM active on the 0.6 A buck.
 9. No FCC/CE certification: personal/dev use unless tested.
+10. **JW5712 (U4):** WLCSP8, 1.6 × 0.9 mm per JoulWatt.
+    - Ball map not found in any datasheet we could reach. Schematic pin numbers 1–8 are placeholders.
+    - Not found at LCSC.
+    - Decide: get the datasheet, or switch to a stocked ultra-low-Iq buck (needs Dale's OK; changes D9).
+11. **AW35122FDR (U2):** FCDFN 1×1-4L; pin numbers 1–4 in the schematic are placeholders. Get DS_AW35122 from Awinic.
+12. **Footprints still [U]:** J2 USB-C, J1/J3 FPC, L5 CMC, F1 PPTC, S1 button, ANT1, U2, U4. MPNs come from the S3A measurements.
 
 ## 7. Risks (top)
 Host firmware expecting G33–37 for the display; CS-low incompatibility; G45 strap pulled high by a host; RF below the S3A; regulator discrepancy; PSRAM limited to 65 °C (fine for the S3A's 0–40 °C rating); castellation yield; PICO-1 sourcing.
@@ -99,8 +111,11 @@ Host firmware expecting G33–37 for the display; CS-low incompatibility; G45 st
 ## 8. Next actions (in order)
 1. ~~Pull the Espressif PICO-1 KiCad symbol and footprint; resolve open item 1.~~ **Done 2026-12-02.** See `hardware/lib/README.md`; rebuild with `scripts/build_lib.sh`.
 2. Measure a physical Stamp-S3A (open item 2); photograph both sides.
-3. KiCad schematic: power → PICO-1 + EN RC + straps (G0 pull-up, G45 pull-down, G46) → USB-C/ESD/CMC/PPTC → button/LED/AW35122 → FPC J1/J3 with the R_RST/R_CS0/R_CS1/R_SCK options → antenna π-net.
-4. Footprint from M5's `Stamp-S3-SMD` + `Stamp-S3-DIP` (copied exactly, not re-drawn).
+3. ~~KiCad schematic~~ **Done 2026-12-02 (rev A0).**
+   - Files: `scripts/gen_schematic.py` → `hardware/Stamp-S3B.kicad_sch`.
+   - Checked by `scripts/check_schematic.py` against the pinmap and spec §4–§6: 134 checks, 0 failures.
+   - Open: U2/U4 pin numbers and footprints (§6 items 10–12).
+4. ~~Footprint from M5's `Stamp-S3-SMD` + `Stamp-S3-DIP`~~ **In `hardware/lib`** (PR #2). The 2.54 mm DIP is `Stamp-S3_PIN2.54_DIP`.
 5. 4-layer layout; DRC; fab DFM; build 5 units.
 6. Bring-up B1–B12 (§10 of the spec): continuity, rails, boot/USB, 8 MB PSRAM memtest + 3V3 under TX, 100× G45 strap test with a panel, FPC display at 40/80 MHz, option CS-G, LED/backlight, RF A/B vs the S3A, carrier fit (1.27 SMD, 2.54 DIP, M2), sleep current, 60-min thermal.
 

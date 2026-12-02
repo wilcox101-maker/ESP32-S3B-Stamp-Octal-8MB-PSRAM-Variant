@@ -63,10 +63,16 @@ def dump(node, indent=0):
     simple = all(not isinstance(c, list) for c in node)
     if simple:
         return '(' + ' '.join(dump(c) for c in node) + ')'
-    out = '(' + ' '.join(dump(c) for c in node if not isinstance(c, list))
+    # Keep child order exactly: KiCad's parser is order-sensitive in places
+    # (e.g. "(pin_names (offset 1.016) hide)"). Lists go on new lines, atoms stay inline.
+    out = '('
+    first = True
     for c in node:
         if isinstance(c, list):
             out += '\n' + pad + '\t' + dump(c, indent + 1)
+        else:
+            out += ('' if first else ' ') + dump(c)
+        first = False
     return out + '\n' + pad + ')'
 
 
