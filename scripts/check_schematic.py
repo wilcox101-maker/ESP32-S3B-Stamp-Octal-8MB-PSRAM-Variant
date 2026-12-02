@@ -58,8 +58,6 @@ def main(path):
                   f'edge 26 -> R5 510R -> GPIO43 (got {got})')
         else:
             check(got == want, f'edge {pad} {r["signal"]}: {want} (got {got})')
-        if int(pad) % 2 == 1 and int(pad) <= 17 or int(pad) % 2 == 0 and 18 <= int(pad) <= 28:
-            check(net('M2', pad) == got, f'2.54 DIP pad {pad} same net as edge pad ({net("M2", pad)})')
     check(net('M1', 31) == 'GND', 'edge pad 31 -> GND [U: measure]')
 
     # 2. FPC J3 (8P) and J1 (12P) against pinmap fpc rows + spec §4 options
@@ -106,9 +104,11 @@ def main(path):
     check(between('D3', 'USB_C_DP', 'GND') and between('D4', 'USB_C_DN', 'GND'), 'USB ESD before choke')
     check(net('L5', 1) == 'USB_C_DP' and net('L5', 2) == 'USB_DU_P' and net('L5', 3) == 'USB_C_DN'
           and net('L5', 4) == 'USB_DU_N', 'CMC between connector and SoC')
-    check(net('U4', 1) == 'VIN_5V' and net('U4', 7) == 'VDD_3V3' and net('U4', 8) == 'GND'
-          and all(net('U4', p) == 'VIN_5V' for p in (3, 4, 5)), 'JW5712 VIN/VOUT/GND, VSEL1-3 to VIN_5V')
-    check(between('R16', 'VIN_5V', 'BUCK_EN') and net('U4', 2) == 'BUCK_EN', 'buck EN via 100k from VIN')
+    check(net('U4', 'B1') == 'VIN_5V' and net('U4', 'A2') == 'VDD_3V3' and net('U4', 'A1') == 'GND'
+          and net('U4', 'B2') == 'BUCK_SW', 'TPS62840 VIN B1 / VOS A2 / GND A1 / SW B2 (TI SLVSEC6)')
+    check(between('R17', 'BUCK_VSET', 'GND') and net('U4', 'C2') == 'BUCK_VSET'
+          and comps['R17']['value'].startswith('267k'), 'VSET 267k to GND -> 3.3 V (TI SLVSEC6)')
+    check(between('R16', 'VIN_5V', 'BUCK_EN') and net('U4', 'C1') == 'BUCK_EN', 'buck EN via 100k from VIN')
     check(between('L4', 'BUCK_SW', 'VDD_3V3'), 'L4 2.2uH SW -> VDD_3V3')
     out_caps = sum(1 for r in ('C21', 'C22', 'C25') if between(r, 'VDD_3V3', 'GND'))
     check(out_caps == 3 and between('C15', 'VDD_3V3', 'GND'), 'buck out 3x10uF + 1nF')
@@ -117,6 +117,28 @@ def main(path):
     # 5. Hygiene: no single-node nets except the PSRAM/no-connect ones
     singles = [n for n, nodes in nets.items() if len(nodes) == 1 and not n.startswith('unconnected-')]
     check(not singles, f'no single-node named nets ({singles})')
+    # 6. Footprints: each assigned footprint exists and has a pad for every connected pin
+    fpdirs = {'Stamp-S3B': os.path.join(ROOT, 'hardware', 'lib', 'Stamp-S3B.pretty'),
+              'Stamp-S3B-Parts': os.path.join(ROOT, 'hardware', 'lib', 'Stamp-S3B-Parts.pretty')}
+    stock = os.environ.get('KICAD7_FOOTPRINT_DIR', '/usr/share/kicad/footprints')
+    import re
+    for ref, c in sorted(comps.items()):
+        if not c['footprint']:
+            continue
+        lib, name = c['footprint'].split(':')
+        path = os.path.join(fpdirs.get(lib, os.path.join(stock, lib + '.pretty')), name + '.kicad_mod')
+        if not os.path.exists(path):
+            check(False, f'{ref}: footprint {c["footprint"]} not found')
+            continue
+        pads = set(re.findall(r'\(pad "?([^"\s()]*)"?\s', open(path, encoding='utf-8').read()))  # quoted or legacy unquoted
+        used = {p for (r, p) in pin2net if r == ref and not pin2net[(r, p)].startswith('unconnected-')}
+        missing = sorted(used - pads)
+        check(not missing, f'{ref}: {name} has pads for all connected pins{" (missing " + str(missing) + ")" if missing else ""}')
+    mod = open(os.path.join(fpdirs['Stamp-S3B-Parts'], 'Stamp-S3B_Module.kicad_mod'), encoding='utf-8').read()
+    for n in range(1, 29):
+        holes = re.findall(r'\(pad "%d" thru_hole' % n, mod)
+        check(len(holes) == 2, f'module pad {n}: castellation + through-hole row ({len(holes)} found)')
+    check(len(re.findall(r'pad_prop_castellated', mod)) == 28, 'module: 28 castellated pads')
     unknown_fp = sorted(r for r, c in comps.items() if not c['footprint'])
     notes.append(f'INFO parts with footprint still [U]: {", ".join(unknown_fp)}')
     notes.append(f'INFO {len(comps)} parts, {len(nets)} nets')
