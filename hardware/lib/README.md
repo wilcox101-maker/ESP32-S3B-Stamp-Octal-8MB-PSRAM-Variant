@@ -18,6 +18,10 @@ Licence texts: [`LICENSES/`](LICENSES/).
 | File | Contents | Generator |
 |---|---|---|
 | `Stamp-S3B-Parts.kicad_sym` | TPS62840YBG (balls per TI SLVSEC6), AW35122FDR (pin numbers [U]), Stamp-S3 module edge symbol | `scripts/gen_schematic.py` |
+| `Stamp-S3B-Parts.pretty/Awinic_FCDFN-4_1x1mm_P0.5mm` | AW35122FDR land (4 × Ø0.23, 0.5 pitch), Awinic datasheet | `scripts/gen_footprints.py` |
+| `Stamp-S3B-Parts.pretty/HDGC_0.5K-HX-{8,12}PWB_…` | HDGC FPC land per HDGC drawing table | `scripts/gen_footprints.py` |
+| `Stamp-S3B-Parts.pretty/Sunlord_SDCW2012_CMC_2.0x1.2mm` | USB CMC land + winding map, Sunlord datasheet | `scripts/gen_footprints.py` |
+| `Stamp-S3B-Parts.pretty/XUNPU_TS-1088_4x3mm` | 4 × 3 mm tact switch land, XUNPU drawing | `scripts/gen_footprints.py` |
 | `Stamp-S3B-Parts.pretty/Stamp-S3B_Module` | Module outline, 28 castellations, 1.27/2.54 mm hole rows, bottom pads 29–31, M2 hole. Geometry derived from M5Stack `Stamp-S3-SMD.kicad_mod` and `Stamp-S3.step` (MIT) | `scripts/gen_footprints.py` |
 
 ## Changes from upstream

@@ -92,6 +92,105 @@ def main():
     with open(os.path.join(OUT, 'Stamp-S3B_Module.kicad_mod'), 'w', encoding='utf-8') as fh:
         fh.write('\n'.join(L) + '\n')
     print('hardware/lib/Stamp-S3B-Parts.pretty/Stamp-S3B_Module.kicad_mod written')
+    awinic_fcdfn4()
+    for n in (8, 12):
+        hdgc_hx(n)
+    sunlord_sdcw2012()
+    xunpu_ts1088()
+
+
+def _fp(name, descr, tags, body, crt, pads, extra=()):
+    L = [f'(footprint "{name}" (version 20221018) (generator pcbnew)', '  (layer "F.Cu")',
+         f'  (descr "{descr}")', f'  (tags "{tags}")', '  (attr smd)',
+         f'  (fp_text reference "REF**" (at 0 {f(-crt[1] - 0.6)}) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {ts()}))',
+         f'  (fp_text value "{name}" (at 0 {f(crt[1] + 0.6)}) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.06))) (tstamp {ts()}))',
+         f'  (fp_rect (start {f(-body[0])} {f(-body[1])}) (end {f(body[0])} {f(body[1])}) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp {ts()}))',
+         f'  (fp_rect (start {f(-crt[0])} {f(-crt[1])}) (end {f(crt[0])} {f(crt[1])}) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (tstamp {ts()}))']
+    L += list(extra)
+    for num, x, y, w, h in pads:
+        L.append(f'  (pad "{num}" smd rect (at {f(x)} {f(y)}) (size {f(w)} {f(h)}) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp {ts()}))')
+    L.append(')')
+    with open(os.path.join(OUT, name + '.kicad_mod'), 'w', encoding='utf-8') as fh:
+        fh.write('\n'.join(L) + '\n')
+    print(f'hardware/lib/Stamp-S3B-Parts.pretty/{name}.kicad_mod written')
+
+
+def sunlord_sdcw2012():
+    """Sunlord SDCW2012 (0805) 2-line CMC, recommended land per Sunlord SDCW datasheet:
+    4 pads 0.9 x 0.4 mm, 0.8 mm gap in x (2.6 overall), 0.4 mm gap in y (1.2 overall).
+    Terminals (1) TL, (2) TR, (4) BL, (3) BR; windings (1)-(2) and (4)-(3), dots at (1) and (4).
+    Pad names follow KiCad Device:L_Coupled: 1-2 = winding (1)-(2), 3-4 = winding (4)-(3), so
+    pads 1 and 3 are the dotted ends."""
+    _fp('Sunlord_SDCW2012_CMC_2.0x1.2mm',
+        'Sunlord SDCW2012 common-mode choke (0805), land per Sunlord datasheet; pad 1=(1), 2=(2), 3=(4), 4=(3); dots at pads 1 and 3',
+        'common mode choke CMC 0805 Sunlord SDCW2012', (1.0, 0.6), (1.55, 0.9),
+        [('1', -0.85, -0.4, 0.9, 0.4), ('2', 0.85, -0.4, 0.9, 0.4), ('3', -0.85, 0.4, 0.9, 0.4), ('4', 0.85, 0.4, 0.9, 0.4)])
+
+
+def xunpu_ts1088():
+    """XUNPU TS-1088 4.0 x 3.0 mm tact switch, PCB welding drawing: 2 pads 1.05 x 2.00 mm,
+    3.40 mm inner / 5.50 mm outer span; body 3.9 x 3.0 (5.0 with tabs), actuator dia 1.8."""
+    _fp('XUNPU_TS-1088_4x3mm',
+        'XUNPU TS-1088 SMD tact switch 3.9 x 3.0 mm (TS-1088-AR02016 = 2.0 mm high), land per XUNPU drawing',
+        'switch tactile SMD 4x3 TS-1088', (1.95, 1.5), (3.0, 1.75),
+        [('1', -2.225, 0, 1.05, 2.0), ('2', 2.225, 0, 1.05, 2.0)],
+        extra=[f'  (fp_circle (center 0 0) (end 0.9 0) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp {ts()}))'])
+
+
+# HDGC 0.5K-HX-xxPWB recommended PCB pattern (HDGC drawing 0.5K-HX-4PWB sheet 2, via LCSC C2919492):
+# signal pads 0.30 x 0.80 at 0.5 pitch; mounting pads 0.80 tall, outer span F, inner span E;
+# signal-pad top to mounting-pad bottom 3.30 (pad centres 2.50 apart); housing width A.
+HDGC_DIMS = {8: dict(A=6.00, B=3.50, E=5.10, F=5.90), 12: dict(A=8.00, B=5.50, E=7.10, F=7.90)}
+
+
+def hdgc_hx(n):
+    d = HDGC_DIMS[n]
+    mw = (d['F'] - d['E']) / 2            # mounting pad width 0.40
+    mx = (d['E'] + d['F']) / 4            # mounting pad centre x
+    name = f'HDGC_0.5K-HX-{n}PWB_1x{n:02d}-1MP_P0.50mm_Horizontal'
+    L = [f'(footprint "{name}" (version 20221018) (generator pcbnew)',
+         '  (layer "F.Cu")',
+         f'  (descr "HDGC 0.5K-HX-{n}PWB FPC, 0.5 mm pitch, 1.0 mm high, dual contact, hinged lid. Land pattern per HDGC drawing '
+         f'(sheet 2 table: A {d["A"]}, B {d["B"]}, E {d["E"]}, F {d["F"]}). Pin 1 at -x [E: confirm against the part]")',
+         '  (tags "FPC FFC 0.5mm HDGC 0.5K-HX")',
+         '  (attr smd)',
+         f'  (fp_text reference "REF**" (at 0 -1.3) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {ts()}))',
+         f'  (fp_text value "{name}" (at 0 4.2) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.06))) (tstamp {ts()}))',
+         f'  (fp_rect (start {f(-d["A"] / 2)} -0.4) (end {f(d["A"] / 2)} 2.85) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp {ts()}))',
+         f'  (fp_rect (start {f(-d["A"] / 2 - 0.25)} -0.65) (end {f(d["A"] / 2 + 0.25)} 3.75) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (tstamp {ts()}))',
+         f'  (fp_circle (center {f(-d["B"] / 2 - 0.6)} -0.6) (end {f(-d["B"] / 2 - 0.5)} -0.6) (stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS") (tstamp {ts()}))']
+    for i in range(n):
+        x = -d['B'] / 2 + 0.5 * i
+        L.append(f'  (pad "{i + 1}" smd rect (at {f(x)} 0) (size 0.3 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp {ts()}))')
+    for sx in (-1, 1):
+        L.append(f'  (pad "MP" smd rect (at {f(sx * mx)} 2.5) (size {f(mw)} 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp {ts()}))')
+    L.append(')')
+    with open(os.path.join(OUT, name + '.kicad_mod'), 'w', encoding='utf-8') as fh:
+        fh.write('\n'.join(L) + '\n')
+    print(f'hardware/lib/Stamp-S3B-Parts.pretty/{name}.kicad_mod written')
+
+
+def awinic_fcdfn4():
+    """AW35122FDR FCDFN 1x1-4L per the Awinic datasheet (LCSC C5125911): body 1.0 x 1.0 x 0.55 mm,
+    4 terminals dia 0.23 mm at 0.5 mm pitch; recommended land = 4 x dia 0.23 mm pads (NSMD),
+    mask opening 0.05 mm around. Top view: A1 OUT (pin-1 corner, top-left), A2 IN, B1 GND, B2 EN."""
+    L = ['(footprint "Awinic_FCDFN-4_1x1mm_P0.5mm" (version 20221018) (generator pcbnew)',
+         '  (layer "F.Cu")',
+         '  (descr "Awinic FCDFN 1x1-4L (AW35122FDR), 0.5 mm pitch, 4 x 0.23 mm NSMD pads; Awinic datasheet via LCSC C5125911")',
+         '  (tags "FCDFN DFN 1x1 Awinic AW35122")',
+         '  (attr smd)',
+         f'  (fp_text reference "REF**" (at 0 -1.3) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp {ts()}))',
+         f'  (fp_text value "Awinic_FCDFN-4_1x1mm_P0.5mm" (at 0 1.3) (layer "F.Fab") (effects (font (size 0.4 0.4) (thickness 0.06))) (tstamp {ts()}))',
+         f'  (fp_rect (start -0.5 -0.5) (end 0.5 0.5) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp {ts()}))',
+         f'  (fp_rect (start -0.75 -0.75) (end 0.75 0.75) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (tstamp {ts()}))',
+         f'  (fp_circle (center -0.75 -0.75) (end -0.7 -0.75) (stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS") (tstamp {ts()}))']
+    for name, x, y in (('A1', -0.25, -0.25), ('A2', 0.25, -0.25), ('B1', -0.25, 0.25), ('B2', 0.25, 0.25)):
+        L.append(f'  (pad "{name}" smd circle (at {x} {y}) (size 0.23 0.23) (layers "F.Cu" "F.Paste" "F.Mask") '
+                 f'(solder_mask_margin 0.05) (tstamp {ts()}))')
+    L.append(')')
+    with open(os.path.join(OUT, 'Awinic_FCDFN-4_1x1mm_P0.5mm.kicad_mod'), 'w', encoding='utf-8') as fh:
+        fh.write('\n'.join(L) + '\n')
+    print('hardware/lib/Stamp-S3B-Parts.pretty/Awinic_FCDFN-4_1x1mm_P0.5mm.kicad_mod written')
 
 
 if __name__ == '__main__':

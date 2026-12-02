@@ -3187,7 +3187,7 @@
 					)
 				)
 			)
-			(property "Footprint" ""
+			(property "Footprint" "Stamp-S3B-Parts:Awinic_FCDFN-4_1x1mm_P0.5mm"
 				(id 2)
 				(at -5.08 0 0)
 				(effects
@@ -3205,7 +3205,7 @@
 					) hide
 				)
 			)
-			(property "Description" "Awinic 1.5 A load switch with slew-rate control, FCDFN 1x1-4L. PIN NUMBERS ARE PLACEHOLDERS [U]: map from DS_AW35122 before layout."
+			(property "Description" "Awinic load switch, FCDFN 1x1-4L, 0.5 mm pitch. Terminals per Awinic datasheet (LCSC C5125911): A1 OUT, A2 IN, B1 GND, B2 EN."
 				(id 4)
 				(at -5.08 0 0)
 				(effects
@@ -3240,14 +3240,14 @@
 				(pin power_in line
 					(at -7.62 1.27 0)
 					(length 2.54)
-					(name "VIN"
+					(name "IN"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "1"
+					(number "A2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3265,7 +3265,7 @@
 							)
 						)
 					)
-					(number "2"
+					(number "B2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3276,14 +3276,14 @@
 				(pin power_out line
 					(at 7.62 1.27 180)
 					(length 2.54)
-					(name "VOUT"
+					(name "OUT"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "3"
+					(number "A1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3301,7 +3301,7 @@
 							)
 						)
 					)
-					(number "4"
+					(number "B1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -7188,7 +7188,7 @@
 				)
 			)
 		)
-		(property "Value" "USB CMC"
+		(property "Value" "SDCW2012-2-900TF"
 			(at 118 80.5 0)
 			(effects
 				(font
@@ -7196,7 +7196,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Stamp-S3B-Parts:Sunlord_SDCW2012_CMC_2.0x1.2mm"
 			(at 118 84 0)
 			(effects
 				(font
@@ -7212,7 +7212,7 @@
 				) hide
 			)
 		)
-		(property "MPN" "USB CMC"
+		(property "MPN" "SDCW2012-2-900TF"
 			(at 118 84 0)
 			(effects
 				(font
@@ -7220,7 +7220,7 @@
 				) hide
 			)
 		)
-		(property "Evidence" "[M5] L5; winding pin-out per chosen MPN [U]"
+		(property "Evidence" "[M5] L5 function; part [E] Sunlord 90R@100MHz, LCSC C54888; windings (1)-(2),(4)-(3) per Sunlord DS"
 			(at 118 84 0)
 			(effects
 				(font
@@ -8388,7 +8388,7 @@
 				)
 			)
 		)
-		(property "Value" "SW 4.0x3.0x2.0"
+		(property "Value" "TS-1088-AR02016"
 			(at 63 196.5 0)
 			(effects
 				(font
@@ -8396,7 +8396,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Stamp-S3B-Parts:XUNPU_TS-1088_4x3mm"
 			(at 63 200 0)
 			(effects
 				(font
@@ -8412,7 +8412,7 @@
 				) hide
 			)
 		)
-		(property "MPN" "SW 4.0x3.0x2.0"
+		(property "MPN" "TS-1088-AR02016"
 			(at 63 200 0)
 			(effects
 				(font
@@ -8420,7 +8420,7 @@
 				) hide
 			)
 		)
-		(property "Evidence" "[M5] MPN/footprint [U]"
+		(property "Evidence" "[M5] 4.0x3.0x2.0 button; part [E] XUNPU, JLC basic C720477; position [U]"
 			(at 63 200 0)
 			(effects
 				(font
@@ -8675,7 +8675,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Stamp-S3B-Parts:Awinic_FCDFN-4_1x1mm_P0.5mm"
 			(at 113 200 0)
 			(effects
 				(font
@@ -8699,7 +8699,7 @@
 				) hide
 			)
 		)
-		(property "Evidence" "[M5] U2; pin numbers + footprint [U]"
+		(property "Evidence" "[M5] part; terminals + land per Awinic datasheet (LCSC C5125911)"
 			(at 113 200 0)
 			(effects
 				(font
@@ -8707,16 +8707,16 @@
 				) hide
 			)
 		)
-		(pin "1"
+		(pin "A2"
 			(uuid 5fdef1e2-09fb-4b94-bfa4-017b08dd001b)
 		)
-		(pin "2"
+		(pin "B2"
 			(uuid ca176a2f-0117-4398-82a2-4de9668216e1)
 		)
-		(pin "3"
+		(pin "A1"
 			(uuid c5455e47-d8f9-44bc-9b29-c3689a4c2109)
 		)
-		(pin "4"
+		(pin "B1"
 			(uuid a10cff73-6a25-4832-b732-e58ebf98c3b1)
 		)
 		(instances
@@ -9468,7 +9468,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Stamp-S3B-Parts:HDGC_0.5K-HX-8PWB_1x08-1MP_P0.50mm_Horizontal"
 			(at 363 70 0)
 			(effects
 				(font
@@ -9484,7 +9484,7 @@
 				) hide
 			)
 		)
-		(property "MPN" "HDGC 0.5K-HX-8PWB"
+		(property "MPN" "0.5K-HX-8PWB"
 			(at 363 70 0)
 			(effects
 				(font
@@ -9492,7 +9492,7 @@
 				) hide
 			)
 		)
-		(property "Evidence" "[M5] back FPC 8P, 0.5 mm; footprint/position [U]"
+		(property "Evidence" "[M5] part (LCSC C2919492); land per HDGC drawing; position + pin-1 orientation [U]"
 			(at 363 70 0)
 			(effects
 				(font
@@ -9659,7 +9659,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Stamp-S3B-Parts:HDGC_0.5K-HX-12PWB_1x12-1MP_P0.50mm_Horizontal"
 			(at 363 120 0)
 			(effects
 				(font
@@ -9675,7 +9675,7 @@
 				) hide
 			)
 		)
-		(property "MPN" "HDGC 0.5K-HX-12PWB"
+		(property "MPN" "0.5K-HX-12PWB"
 			(at 363 120 0)
 			(effects
 				(font
@@ -9683,7 +9683,7 @@
 				) hide
 			)
 		)
-		(property "Evidence" "[M5] back FPC 12P, 0.5 mm; footprint/position [U]"
+		(property "Evidence" "[M5] part (LCSC C2919494); land per HDGC drawing; position + pin-1 orientation [U]"
 			(at 363 120 0)
 			(effects
 				(font

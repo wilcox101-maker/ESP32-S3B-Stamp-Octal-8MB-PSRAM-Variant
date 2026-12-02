@@ -203,7 +203,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Stamp-S3B-Parts:Awinic_FCDFN-4_1x1mm_P0.5mm"
 			(id 2)
 			(at -5.08 0 0)
 			(effects
@@ -221,7 +221,7 @@
 				) hide
 			)
 		)
-		(property "Description" "Awinic 1.5 A load switch with slew-rate control, FCDFN 1x1-4L. PIN NUMBERS ARE PLACEHOLDERS [U]: map from DS_AW35122 before layout."
+		(property "Description" "Awinic load switch, FCDFN 1x1-4L, 0.5 mm pitch. Terminals per Awinic datasheet (LCSC C5125911): A1 OUT, A2 IN, B1 GND, B2 EN."
 			(id 4)
 			(at -5.08 0 0)
 			(effects
@@ -256,14 +256,14 @@
 			(pin power_in line
 				(at -7.62 1.27 0)
 				(length 2.54)
-				(name "VIN"
+				(name "IN"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -281,7 +281,7 @@
 						)
 					)
 				)
-				(number "2"
+				(number "B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -292,14 +292,14 @@
 			(pin power_out line
 				(at 7.62 1.27 180)
 				(length 2.54)
-				(name "VOUT"
+				(name "OUT"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -317,7 +317,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "B1"
 					(effects
 						(font
 							(size 1.27 1.27)

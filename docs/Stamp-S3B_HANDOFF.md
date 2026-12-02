@@ -102,14 +102,26 @@
     - Ball map not found in any datasheet we could reach. Schematic pin numbers 1–8 are placeholders.
     - Not found at LCSC.
     - Decide: get the datasheet, or switch to a stocked ultra-low-Iq buck (needs Dale's OK; changes D9).
-11. **AW35122FDR (U2):** FCDFN 1×1-4L; pin numbers 1–4 in the schematic are placeholders. Get DS_AW35122 from Awinic.
-12. **Footprints still [U]:** J1/J3 FPC (HDGC 0.5K-HX-8PWB C2919492 / -12PWB; need the drawing), L5 CMC, S1 button, ANT1, U2 AW35122 (LCSC C5125911; need the pin map).
+11. ~~**AW35122FDR (U2):**~~ **Resolved 2026-12-02** from the Awinic datasheet (LCSC C5125911):
+    - Terminals in top view: A1 OUT, A2 IN, B1 GND, B2 EN. EN has a 7.1 MΩ internal pull-down; VIH is 1.2 V.
+    - Land: 4 × Ø0.23 mm NSMD pads at 0.5 mm pitch.
+    - Footprint `Awinic_FCDFN-4_1x1mm_P0.5mm`.
+    - Note: Awinic recommends C_OUT 0.1–1 µF, but the S3A fits C17 = 10 µF on BL_3V3. Kept as the S3A does [M5]; check the switch-on slew at bring-up.
+12. **Footprints, updated 2026-12-02.** Now resolved from manufacturer drawings:
+    - **J1/J3:** HDGC 0.5K-HX drawing; land table A/B/E/F per pin count.
+    - **L5:** Sunlord SDCW2012-2-900TF (C54888). Land and windings (1)-(2), (4)-(3) per the Sunlord datasheet.
+    - **S1:** XUNPU TS-1088-AR02016 (C720477, JLC basic), 4 × 3 × 2.0 mm.
+    - Only **ANT1** is left. The S3A's 3D (PIFA-style) antenna looks M5-specific: measure it (item 5), or choose a stocked chip antenna in the antenna end.
+    Earlier list: J1/J3 FPC (HDGC 0.5K-HX-8PWB C2919492 / -12PWB; need the drawing), L5 CMC, S1 button, ANT1, U2 AW35122 (LCSC C5125911; need the pin map).
     - J2 now has a footprint (HRO pattern, see 13). U4 and F1 now have footprints.
 13. **Geometry derived from M5 files (spec §7.1).** Still [U]:
     - **USB-C MPN:** HRO pattern, but the S3A's tab slots are 0.4 mm wide where HRO uses 0.6 mm.
     - **M2 hole diameter.**
     - **Back-side FPC zone and orientation.**
     - **Antenna size and keep-out.** The top side is held free above y = −6.3.
+      - Provisional split of the antenna end [E][U]: the antenna keep-out covers x ≥ −0.5, and S1 sits top-left (−3.8, −9.3).
+      - J1 and J3 sit side by side on the bottom in M5's Eco1 zone; that's where 15.2 mm of width fits both.
+    - **FPC pin-1 orientation and the exact J1/J3 positions:** measure.
 
 14. **Claudius PCB review (df456e6), handled 2026-12-02:**
     - **Major: 23 parts on B.Cu.** The module must solder flat by its castellations, and a second assembly side costs more.

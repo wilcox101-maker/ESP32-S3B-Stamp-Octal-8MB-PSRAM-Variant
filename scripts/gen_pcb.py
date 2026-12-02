@@ -31,11 +31,15 @@ MM = pcbnew.FromMM
 
 # Usable placement window (module frame, mm): inside the through-hole rows and away from edges.
 X_LIM = 6.75                   # |x| <= 6.75: clears the 7.62 mm hole rows (pad r 0.575) [E]
+X_LIM_TR = 8.6                 # top-right corner (y < -3.3): no castellations/holes on the right [M5]
 Y_TOP_MIN = -6.3               # top side: y > -6.3 leaves the antenna end clear [E][U: antenna size]
 Y_BOT_MIN = -11.0
 Y_MAX = 5.3                    # top: stop above the USB-C SMD pads (y ~ 5.5) [M5-derived]
 Y_MAX_B = 11.5                 # bottom: J2 is top-mount; only its tab/peg holes block the bottom
-KEEPOUT = [('circle', 4.5, 3.5, 2.25)]                         # M2 screw head ring [M5 silk]
+KEEPOUT = [('circle', 4.5, 3.5, 2.25),                         # M2 screw head ring [M5 silk]
+           ('rect', -7.2, -12.5, -4.8, -10.8),                 # antenna-end notches + 0.2 mm [M5 outline]
+           ('rect', 4.8, -12.5, 7.2, -10.8),
+           ('rect', 7.8, -12.5, 9.5, -10.8)]                   # top-right chamfer
 BOTTOM_KEEPOUT = [('rect', -3.98, -2.74, -0.68, 0.56),         # pad 31 (3 x 3 mm) + 0.15 mm
                   ('rect', -7.6, 10.8, -4.9, 12.0)]            # pads 29/30
 
@@ -58,10 +62,15 @@ PLACE = {
     'D3': ('B', -1.2, 6.4), 'D4': ('B', 1.2, 6.4), 'R2': ('B', -2.2, 8.2),
     'R9': ('B', -5.8, -3.6), 'R10': ('B', -5.8, -2.4), 'R11': ('B', -5.8, -1.2), 'R12': ('B', -5.8, 0.0),
     'C17': ('B', 0.8, -3.8), 'C3': ('B', 0.6, -1.6), 'R4': ('B', -5.8, 1.6), 'D1': ('B', -5.8, 2.8),
-    'R5': ('B', 0.6, 2.6),
+    'R5': ('B', 0.6, 2.6), 'U2': ('B', 1.6, -2.6),
+    # back-side FPC connectors in the Eco1 zone (x -6.53..8.71, y -11.49..-4.64), side by side [M5][U position]
+    'J1': ('B', -2.45, -7.0), 'J3': ('B', 5.38, -7.0),
+    'L5': ('B', 1.8, 8.6), 'S1': ('F', -3.8, -9.3),
 }
 RF_YMIN = -7.6   # the pi-net may sit at the antenna boundary, next to LNA_IN [E]
-ANT_KO = (-6.9, -12.5, 9.5, -7.7)   # antenna keep-out x0, y0, x1, y1 (module frame) [E]
+ANT_KO = (-0.5, -12.5, 9.5, -7.7)   # antenna keep-out x0, y0, x1, y1 (module frame) [E]
+# PROVISIONAL split of the antenna end [U: measure the S3A antenna + button]: antenna top-right,
+# user button S1 top-left (near M5's Eco1 marker crosses at x -3.48 / -1.28).
 BOT_FPC_YMIN = -4.5
 
 
@@ -95,7 +104,10 @@ def legal(box, side, ref=''):
     x0, y0, x1, y1 = (box[0] - OX, box[1] - OY, box[2] - OX, box[3] - OY)
     ymin = (RF_YMIN if ref in ('C40', 'L40', 'C41') else Y_TOP_MIN) if side == 'F' else BOT_FPC_YMIN
     ymax = Y_MAX if side == 'F' else Y_MAX_B
-    if x0 < -X_LIM or x1 > X_LIM or y0 < ymin or y1 > ymax:
+    xmax = X_LIM_TR if y1 < -3.3 else X_LIM   # right castellations stop at y = -2.54 [M5]
+    if ref in ('J1', 'J3') or (ref == 'S1' and side == 'F'):
+        ymin = -11.9                         # FPC connectors sit in the reserved FPC zone
+    if x0 < -X_LIM or x1 > xmax or y0 < ymin or y1 > ymax:
         return False
     for k in KEEPOUT + (BOTTOM_KEEPOUT if side == 'B' else []):
         if k[0] == 'circle':

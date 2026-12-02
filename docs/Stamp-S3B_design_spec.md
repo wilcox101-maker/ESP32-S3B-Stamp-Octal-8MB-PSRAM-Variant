@@ -218,7 +218,15 @@ M5's `Stamp-S3-SMD`/`-DIP` are **carrier** land patterns. The S3B's own edge is 
 - **Probable back-side FPC zone:** the Eco1 rectangle in M5's footprint, x −6.5…8.7, y −11.5…−4.6 [U]. It's kept free on the bottom.
 - **Placement:** `scripts/gen_pcb.py` places the 39 parts that have footprints, with no courtyard overlaps [E]. U1 and its local parts, the RF π-net, the LED and the USB-side ESD are on top; the buck, USB ESD and FPC resistors are on the bottom.
 - **Not routed;** layout freeze waits for the S3A measurements.
-- **Antenna keep-out:** rule area `ANTENNA_KEEPOUT`, x −6.9…9.5, y −12.5…−7.7 in the module frame, on all copper layers. No tracks, vias or pours; pads allowed for ANT1 [E][U: antenna size].
+- **Antenna keep-out:** rule area `ANTENNA_KEEPOUT`, x −0.5…9.5 (narrowed from −6.9 so S1 fits top-left; provisional), y −12.5…−7.7 in the module frame, on all copper layers. No tracks, vias or pours; pads allowed for ANT1 [E][U: antenna size].
+- **Back-side FPC:** J1 (12P) and J3 (8P) sit side by side in the Eco1 zone (x −6.5…8.7). It's 15.2 mm wide and they need 14.0 mm. The right castellations stop at y = −2.54, which frees the top-right corner [M5].
+  - Footprints follow HDGC's recommended land: 0.30 × 0.80 signal pads, mounting pads (F − E)/2 = 0.40 wide and 2.50 behind the row.
+  - Pin-1 side **[E]**: confirm on the part.
+- **Parts chosen 2026-12-02 [E], each with its manufacturer drawing:**
+  - U2 AW35122FDR (Awinic DS).
+  - L5 Sunlord SDCW2012-2-900TF (C54888).
+  - S1 XUNPU TS-1088-AR02016 (C720477).
+  - J1/J3 HDGC 0.5K-HX-12/8PWB (C2919494/C2919492).
 - **Assembly sides:** the S3A solders flat by its castellations. If the S3A underside is bare (measurement item 11), the S3B must be single-sided. That means denser top-side parts; see handoff §6 item 14 [U].
 
 ## 8. Firmware profile (S3B)

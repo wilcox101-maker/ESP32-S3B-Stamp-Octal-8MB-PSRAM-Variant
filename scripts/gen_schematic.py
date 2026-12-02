@@ -82,13 +82,15 @@ def project_symbols():
                       ('C2', 'VSET', 'passive', 'L', 2), ('B2', 'SW', 'output', 'R', 0),
                       ('A2', 'VOS', 'input', 'R', 2), ('A1', 'GND', 'power_in', 'B', 1)],
                      fp='Package_BGA:Texas_DSBGA-6_0.95x1.488mm_Layout2x3_P0.4mm'))
-    # AW35122FDR: 1.5 A load switch, FCDFN 1x1-4L [Awinic product page]. Pin numbers [U].
+    # AW35122FDR: load switch, FCDFN 1x1-4L. Terminals per the Awinic datasheet (LCSC C5125911),
+    # top view: A1 OUT, A2 IN, B1 GND, B2 EN (active high, 7.1 MOhm internal pull-down).
     syms.append(_sym('AW35122FDR', 'U', 'AW35122FDR',
-                     'Awinic 1.5 A load switch with slew-rate control, FCDFN 1x1-4L. '
-                     'PIN NUMBERS ARE PLACEHOLDERS [U]: map from DS_AW35122 before layout.',
+                     'Awinic load switch, FCDFN 1x1-4L, 0.5 mm pitch. Terminals per Awinic datasheet '
+                     '(LCSC C5125911): A1 OUT, A2 IN, B1 GND, B2 EN.',
                      10.16, 7.62,
-                     [(1, 'VIN', 'power_in', 'L', 0), (2, 'EN', 'input', 'L', 1),
-                      (3, 'VOUT', 'power_out', 'R', 0), (4, 'GND', 'power_in', 'B', 1)]))
+                     [('A2', 'IN', 'power_in', 'L', 0), ('B2', 'EN', 'input', 'L', 1),
+                      ('A1', 'OUT', 'power_out', 'R', 0), ('B1', 'GND', 'power_in', 'B', 1)],
+                     fp='Stamp-S3B-Parts:Awinic_FCDFN-4_1x1mm_P0.5mm'))
     # Module edge: Stamp-S3-SMD footprint pads 1-31 [M5]; names per docs/Stamp-S3B_pinmap.csv.
     edge = {1: 'G1', 2: 'G2', 3: 'G3', 4: 'G4', 5: 'G5', 6: 'G6', 7: 'G7', 8: 'G8', 9: 'G9',
             10: 'G10', 11: 'GND', 12: 'G11', 13: '5V', 14: 'G12', 15: 'G13', 16: 'G14',
@@ -152,8 +154,9 @@ PARTS = [
     two('D14', 'Device:D_TVS', 'PESDNC2FD5VB', TVS, (128, 40), 'VIN_5V', 'GND', ev='[M5]'),
     two('D3', 'Device:D_TVS', 'PESDNC2FD3V3B', TVS, (70, 75), 'USB_C_DP', 'GND', ev='[M5] ESD before choke'),
     two('D4', 'Device:D_TVS', 'PESDNC2FD3V3B', TVS, (70, 92), 'USB_C_DN', 'GND', ev='[M5] ESD before choke'),
-    dict(ref='L5', lib='Device:L_Coupled', value='USB CMC', fp='', at=(115, 84),
-         ev='[M5] L5; winding pin-out per chosen MPN [U]',
+    dict(ref='L5', lib='Device:L_Coupled', value='SDCW2012-2-900TF', fp='Stamp-S3B-Parts:Sunlord_SDCW2012_CMC_2.0x1.2mm',
+         at=(115, 84), mpn='SDCW2012-2-900TF',
+         ev='[M5] L5 function; part [E] Sunlord 90R@100MHz, LCSC C54888; windings (1)-(2),(4)-(3) per Sunlord DS',
          pins={'1': 'USB_C_DP', '2': 'USB_DU_P', '3': 'USB_C_DN', '4': 'USB_DU_N'}),
     dict(ref='U4', lib='Stamp-S3B-Parts:TPS62840YBG', value='TPS62840YBGR',
          fp='Package_BGA:Texas_DSBGA-6_0.95x1.488mm_Layout2x3_P0.4mm', at=(60, 130), mpn='TPS62840YBGR',
@@ -171,12 +174,14 @@ PARTS = [
     two('C15', 'Device:C', '1nF', C0402, (124, 140), 'VDD_3V3', 'GND', ev='[M5] buck out'),
     two('D2', 'Device:D_TVS', 'PESDNC2FD3V3B', TVS, (145, 140), 'VDD_3V3', 'GND', ev='[M5] 3V3 pad ESD'),
     # ---- Button, LED, backlight switch [M5] -----------------------------------------
-    two('S1', 'Switch:SW_Push', 'SW 4.0x3.0x2.0', '', (60, 200), 'GPIO0', 'GND', ev='[M5] MPN/footprint [U]'),
+    two('S1', 'Switch:SW_Push', 'TS-1088-AR02016', 'Stamp-S3B-Parts:XUNPU_TS-1088_4x3mm', (60, 200), 'GPIO0', 'GND',
+        mpn='TS-1088-AR02016', ev='[M5] 4.0x3.0x2.0 button; part [E] XUNPU, JLC basic C720477; position [U]'),
     two('R4', 'Device:R', '10k 1%', R0402, (40, 190), 'VDD_3V3', 'GPIO0', ev='[M5] G0 pull-up'),
     two('D1', 'Device:D_TVS', 'PESDNC2FD3V3B', TVS, (60, 215), 'GPIO0', 'GND', ev='[M5]'),
-    dict(ref='U2', lib='Stamp-S3B-Parts:AW35122FDR', value='AW35122FDR', fp='', at=(110, 200),
-         ev='[M5] U2; pin numbers + footprint [U]',
-         pins={'1': 'VDD_3V3', '2': 'GPIO38', '3': 'BL_3V3', '4': 'GND'}),
+    dict(ref='U2', lib='Stamp-S3B-Parts:AW35122FDR', value='AW35122FDR',
+         fp='Stamp-S3B-Parts:Awinic_FCDFN-4_1x1mm_P0.5mm', at=(110, 200), mpn='AW35122FDR',
+         ev='[M5] part; terminals + land per Awinic datasheet (LCSC C5125911)',
+         pins={'A2': 'VDD_3V3', 'B2': 'GPIO38', 'A1': 'BL_3V3', 'B1': 'GND'}),
     two('C3', 'Device:C', '100nF', C0402, (90, 210), 'VDD_3V3', 'GND', ev='[M5]'),
     dict(ref='U3', lib='LED:WS2812B-2020', value='WS2812B-2020', fp='LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm',
          at=(150, 210), ev='[M5] VDD = BL_3V3', pins={'3': 'GPIO21', '4': 'BL_3V3', '2': 'GND'}, nc_ok={'1'}),
@@ -188,11 +193,13 @@ PARTS = [
     two('R11', 'Device:R', '0R', R0402, (324, 60), 'DISP_CS', 'GPIO18', dnp=True,
         ev='[E] D6 option CS-G (DNP; fit instead of R10)'),
     dict(ref='J3', lib='Connector_Generic_MountingPin:Conn_01x08_MountingPin', value='HDGC 0.5K-HX-8PWB',
-         fp='', at=(360, 70), ev='[M5] back FPC 8P, 0.5 mm; footprint/position [U]',
+         fp='Stamp-S3B-Parts:HDGC_0.5K-HX-8PWB_1x08-1MP_P0.50mm_Horizontal', at=(360, 70), mpn='0.5K-HX-8PWB',
+         ev='[M5] part (LCSC C2919492); land per HDGC drawing; position + pin-1 orientation [U]',
          pins={'1': 'DISP_CS', '2': 'VDD_3V3', '3': 'DISP_SCK', '4': 'GPIO48', '5': 'GPIO45',
                '6': 'DISP_RST', '7': 'GND', '8': 'BL_3V3', 'MP': 'GND'}),
     dict(ref='J1', lib='Connector_Generic_MountingPin:Conn_01x12_MountingPin', value='HDGC 0.5K-HX-12PWB',
-         fp='', at=(360, 120), ev='[M5] back FPC 12P, 0.5 mm; footprint/position [U]',
+         fp='Stamp-S3B-Parts:HDGC_0.5K-HX-12PWB_1x12-1MP_P0.50mm_Horizontal', at=(360, 120), mpn='0.5K-HX-12PWB',
+         ev='[M5] part (LCSC C2919494); land per HDGC drawing; position + pin-1 orientation [U]',
          pins={'1': 'DISP_CS', '2': 'VDD_3V3', '3': 'DISP_SCK', '4': 'GPIO48', '5': 'GPIO45',
                '6': 'DISP_RST', '7': 'GND', '8': 'BL_3V3', '9': 'GPIO16', '10': 'GPIO17',
                '11': 'GPIO18', '12': 'VIN_5V', 'MP': 'GND'}),

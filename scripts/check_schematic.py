@@ -71,7 +71,8 @@ def main(path):
     check(between('R10', 'DISP_CS', 'GND') and not comps['R10']['dnp'], 'DISP_CS -> 0R to GND fitted (default)')
     check(between('R11', 'DISP_CS', 'GPIO18') and comps['R11']['dnp'], 'DISP_CS -> 0R to GPIO18 DNP (option CS-G)')
     check(between('R8', 'GPIO45', 'GND') and comps['R8']['value'].startswith('10k'), 'G45 strap: 10k pull-down')
-    check(net('U2', 2) == 'GPIO38' and net('U2', 3) == 'BL_3V3', 'AW35122 EN=G38, VOUT=BL_3V3 (pin no. [U])')
+    check(net('U2', 'B2') == 'GPIO38' and net('U2', 'A1') == 'BL_3V3' and net('U2', 'A2') == 'VDD_3V3'
+          and net('U2', 'B1') == 'GND', 'AW35122 IN A2=3V3, EN B2=G38, OUT A1=BL_3V3, GND B1 (Awinic DS)')
     check(net('U3', 4) == 'BL_3V3' and net('U3', 3) == 'GPIO21', 'WS2812 VDD=BL_3V3, DIN=G21')
 
     # 3. SoC: PSRAM pins untouched, power pins, every used GPIO lands on the right LGA pin
