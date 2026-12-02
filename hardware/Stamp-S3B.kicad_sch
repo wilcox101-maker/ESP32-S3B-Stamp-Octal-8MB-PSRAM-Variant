@@ -7652,7 +7652,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 33 140 0)
 			(effects
 				(font
@@ -7676,7 +7676,7 @@
 				) hide
 			)
 		)
-		(property "Evidence" "[E] TI SLVSEC6: 4.7 uF input cap"
+		(property "Evidence" "[E] TI SLVSEC6: 4.7 uF input cap; 0603 for DC-bias margin at 5 V (Claudius review)"
 			(at 33 140 0)
 			(effects
 				(font

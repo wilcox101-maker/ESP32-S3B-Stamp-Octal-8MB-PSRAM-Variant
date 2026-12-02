@@ -161,7 +161,7 @@ PARTS = [
          pins={'B1': 'VIN_5V', 'C1': 'BUCK_EN', 'C2': 'BUCK_VSET', 'B2': 'BUCK_SW', 'A2': 'VDD_3V3', 'A1': 'GND'}),
     two('R17', 'Device:R', '267k 1%', R0402, (40, 160), 'BUCK_VSET', 'GND', ev='[E] TI SLVSEC6 VSET table: 267k -> 3.3 V'),
     two('R16', 'Device:R', '100k 1%', R0402, (30, 120), 'VIN_5V', 'BUCK_EN', ev='[M5] buck EN'),
-    two('C16', 'Device:C', '4.7uF 10V', C0402, (30, 140), 'VIN_5V', 'GND', ev='[E] TI SLVSEC6: 4.7 uF input cap'),
+    two('C16', 'Device:C', '4.7uF 10V', C0603, (30, 140), 'VIN_5V', 'GND', ev='[E] TI SLVSEC6: 4.7 uF input cap; 0603 for DC-bias margin at 5 V (Claudius review)'),
     two('C18', 'Device:C', '100nF', C0402, (38, 140), 'VIN_5V', 'GND', ev='[M5] buck in'),
     two('L4', 'Device:L', '2.2uH MWTC201608S2R2', 'Inductor_SMD:L_Murata_DFE201610P', (90, 120),
         'BUCK_SW', 'VDD_3V3', ev='[M5] value; 2016 land per TI example DFE201612E [E]'),

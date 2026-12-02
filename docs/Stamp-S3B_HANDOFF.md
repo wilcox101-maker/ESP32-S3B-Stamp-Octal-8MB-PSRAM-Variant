@@ -111,6 +111,17 @@
     - **Back-side FPC zone and orientation.**
     - **Antenna size and keep-out.** The top side is held free above y = −6.3.
 
+14. **Claudius PCB review (df456e6), handled 2026-12-02:**
+    - **Major: 23 parts on B.Cu.** The module must solder flat by its castellations, and a second assembly side costs more.
+      - **Routing is held** until measurement item 11 (S3A underside) is done. If the underside is bare outside the FPC zone, move everything to the top.
+      - **What-if run** (`S3B_ALL_TOP=1 scripts/gen_pcb.py`): at today's density **13 parts don't fit on the top**: F1, U4, C16, C22, C25, R9–R12, C17, R4, D1, R5.
+      - So single-sided needs a density change: 0201 passives, fewer or larger output caps (e.g. 1 × 22 µF 0603 for C21/C22/C25), and dropping the DNP R11 CS option [E].
+    - **Minor, done:**
+      - Antenna keep-out rule area added: x −6.9…9.5, y −12.5…−7.7, all 4 copper layers; tracks, vias and pours forbidden [E][U: antenna size].
+      - C16 moved to 0603.
+      - The bottom side under J2 is now usable; only J2's tab and peg holes block it.
+    - **Still open:** the U2/J1/J3 footprints. The LCSC datasheets (C5125911, C2919492) need an approval that went unanswered twice.
+
 **Requests (Claudius / Dale), 2026-12-02.** These need web access that waited on an approval:
 1. AW35122FDR datasheet (LCSC C5125911, `lcsc.com/datasheet/C5125911.pdf`): pin numbers for VIN/VOUT/EN/GND and the FCDFN 1×1-4L land pattern.
 2. HDGC 0.5K-HX-8PWB (C2919492) and 0.5K-HX-12PWB drawings: pad pitch/size, mounting tabs, body outline. Needed for the J3/J1 footprints.

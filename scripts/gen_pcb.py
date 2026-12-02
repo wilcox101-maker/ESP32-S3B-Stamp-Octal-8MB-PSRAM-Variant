@@ -33,7 +33,8 @@ MM = pcbnew.FromMM
 X_LIM = 6.75                   # |x| <= 6.75: clears the 7.62 mm hole rows (pad r 0.575) [E]
 Y_TOP_MIN = -6.3               # top side: y > -6.3 leaves the antenna end clear [E][U: antenna size]
 Y_BOT_MIN = -11.0
-Y_MAX = 5.3                    # stop above the USB-C SMD pads (y ~ 5.5) [M5-derived]
+Y_MAX = 5.3                    # top: stop above the USB-C SMD pads (y ~ 5.5) [M5-derived]
+Y_MAX_B = 11.5                 # bottom: J2 is top-mount; only its tab/peg holes block the bottom
 KEEPOUT = [('circle', 4.5, 3.5, 2.25)]                         # M2 screw head ring [M5 silk]
 BOTTOM_KEEPOUT = [('rect', -3.98, -2.74, -0.68, 0.56),         # pad 31 (3 x 3 mm) + 0.15 mm
                   ('rect', -7.6, 10.8, -4.9, 12.0)]            # pads 29/30
@@ -54,12 +55,13 @@ PLACE = {
     'U4': ('B', 4.2, -2.6), 'L4': ('B', 4.2, -0.6), 'C16': ('B', 2.4, -3.6), 'C18': ('B', 5.8, -3.6),
     'R16': ('B', 5.9, -2.0), 'R17': ('B', 2.4, -2.2),
     'C21': ('B', 2.6, 0.9), 'C22': ('B', 4.4, 1.3), 'C25': ('B', -2.0, 1.8), 'C15': ('B', 6.0, -0.8),
-    'D3': ('B', -1.0, 4.4), 'D4': ('B', 1.0, 4.4), 'R2': ('B', -2.8, 4.4),
+    'D3': ('B', -1.2, 6.4), 'D4': ('B', 1.2, 6.4), 'R2': ('B', -2.2, 8.2),
     'R9': ('B', -5.8, -3.6), 'R10': ('B', -5.8, -2.4), 'R11': ('B', -5.8, -1.2), 'R12': ('B', -5.8, 0.0),
     'C17': ('B', 0.8, -3.8), 'C3': ('B', 0.6, -1.6), 'R4': ('B', -5.8, 1.6), 'D1': ('B', -5.8, 2.8),
-    'R5': ('B', 0.6, 2.2),
+    'R5': ('B', 0.6, 2.6),
 }
 RF_YMIN = -7.6   # the pi-net may sit at the antenna boundary, next to LNA_IN [E]
+ANT_KO = (-6.9, -12.5, 9.5, -7.7)   # antenna keep-out x0, y0, x1, y1 (module frame) [E]
 BOT_FPC_YMIN = -4.5
 
 
@@ -92,7 +94,8 @@ def overlaps(a, b):
 def legal(box, side, ref=''):
     x0, y0, x1, y1 = (box[0] - OX, box[1] - OY, box[2] - OX, box[3] - OY)
     ymin = (RF_YMIN if ref in ('C40', 'L40', 'C41') else Y_TOP_MIN) if side == 'F' else BOT_FPC_YMIN
-    if x0 < -X_LIM or x1 > X_LIM or y0 < ymin or y1 > Y_MAX:
+    ymax = Y_MAX if side == 'F' else Y_MAX_B
+    if x0 < -X_LIM or x1 > X_LIM or y0 < ymin or y1 > ymax:
         return False
     for k in KEEPOUT + (BOTTOM_KEEPOUT if side == 'B' else []):
         if k[0] == 'circle':
@@ -154,6 +157,8 @@ def main(netlist):
             placed.append(ref)
             continue
         side, tx, ty = PLACE.get(ref, ('B', 0.0, 0.0))
+        if os.environ.get('S3B_ALL_TOP'):
+            side = 'F'   # what-if: single-sided assembly (Claudius review)
         if side == 'B':
             fp.Flip(fp.GetPosition(), False)
         fixed = ref == 'J2'
@@ -169,11 +174,33 @@ def main(netlist):
                 ok = True
                 break
         boxes[side].append(bbox_mm(fp))
-        if ref == 'J2':      # through-hole tabs also block the bottom side
-            boxes['B'].append(bbox_mm(fp))
+        if ref == 'J2':      # on the bottom only its shell-tab holes and pegs exist (+0.2 mm)
+            for pad in fp.Pads():
+                if pad.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
+                    bb = pad.GetBoundingBox()
+                    boxes['B'].append((pcbnew.ToMM(bb.GetX()) - 0.2, pcbnew.ToMM(bb.GetY()) - 0.2,
+                                       pcbnew.ToMM(bb.GetRight()) + 0.2, pcbnew.ToMM(bb.GetBottom()) + 0.2))
         placed.append(ref if ok else ref + '(NO-FIT)')
 
-    out = os.path.join(ROOT, 'hardware', 'Stamp-S3B.kicad_pcb')
+    # Antenna keep-out [E][U: antenna MPN/size]: no tracks, vias or pours on any copper layer at the
+    # antenna end, right of the left hole row and above the RF pi-net. Footprints/pads stay allowed
+    # so ANT1 can be placed inside it once its footprint is known.
+    ko = pcbnew.ZONE(board)
+    ko.SetIsRuleArea(True)
+    ko.SetDoNotAllowTracks(True); ko.SetDoNotAllowVias(True); ko.SetDoNotAllowCopperPour(True)
+    ko.SetDoNotAllowPads(False); ko.SetDoNotAllowFootprints(False)
+    cu = pcbnew.LSET()
+    for lyr in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        cu.AddLayer(lyr)
+    ko.SetLayerSet(cu)                  # the board's 4 copper layers only
+    ko.SetZoneName('ANTENNA_KEEPOUT')
+    ol = ko.Outline()
+    ol.NewOutline()
+    for kx, ky in ((ANT_KO[0], ANT_KO[1]), (ANT_KO[2], ANT_KO[1]), (ANT_KO[2], ANT_KO[3]), (ANT_KO[0], ANT_KO[3])):
+        ol.Append(MM(OX + kx), MM(OY + ky))
+    board.Add(ko)
+
+    out = os.environ.get('S3B_PCB_OUT') or os.path.join(ROOT, 'hardware', 'Stamp-S3B.kicad_pcb')
     board.Save(out)
     nofit = [p for p in placed if p.endswith('(NO-FIT)')]
     print(f'placed {len(placed)} footprints; not fitted: {nofit or "none"}; no footprint yet: {skipped}')

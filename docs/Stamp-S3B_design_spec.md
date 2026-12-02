@@ -218,6 +218,8 @@ M5's `Stamp-S3-SMD`/`-DIP` are **carrier** land patterns. The S3B's own edge is 
 - **Probable back-side FPC zone:** the Eco1 rectangle in M5's footprint, x −6.5…8.7, y −11.5…−4.6 [U]. It's kept free on the bottom.
 - **Placement:** `scripts/gen_pcb.py` places the 39 parts that have footprints, with no courtyard overlaps [E]. U1 and its local parts, the RF π-net, the LED and the USB-side ESD are on top; the buck, USB ESD and FPC resistors are on the bottom.
 - **Not routed;** layout freeze waits for the S3A measurements.
+- **Antenna keep-out:** rule area `ANTENNA_KEEPOUT`, x −6.9…9.5, y −12.5…−7.7 in the module frame, on all copper layers. No tracks, vias or pours; pads allowed for ANT1 [E][U: antenna size].
+- **Assembly sides:** the S3A solders flat by its castellations. If the S3A underside is bare (measurement item 11), the S3B must be single-sided. That means denser top-side parts; see handoff §6 item 14 [U].
 
 ## 8. Firmware profile (S3B)
 
