@@ -1,10 +1,12 @@
 # Stamp-S3B: ESP32-S3 Stamp with 8 MB octal PSRAM
 
+[![repo-check](https://github.com/wilcox101-maker/ESP32-S3B-Stamp-Octal-8MB-PSRAM-Variant/actions/workflows/repo-check.yml/badge.svg)](https://github.com/wilcox101-maker/ESP32-S3B-Stamp-Octal-8MB-PSRAM-Variant/actions/workflows/repo-check.yml)
+
 A hardware-compatible variant of the M5Stack Stamp-S3A (S007-V033) built on the **ESP32-S3-PICO-1-N8R8**, which has 8 MB flash and **8 MB octal PSRAM**. It keeps the same outline, the 28 edge pads at 1.27 mm (plus the 2.54 mm DIP pattern), the M2 hole, USB-C, button, RGB LED and back-side LCD FPC footprints.
 
 Octal PSRAM occupies GPIO33–37, so the FPC display signals are rerouted on the module: SCK→G47, MOSI→G48, RS→G45, BL stays on G38, RST follows CHIP_PU, and CS is tied low (with an option to use G18). See the spec for details.
 
-**Status:** design spec rev A0. Not yet built or measured.
+**Status:** design spec rev A0; KiCad library in place; schematic next. Not yet built or measured. Security: see [`SECURITY.md`](SECURITY.md).
 
 ## Documents
 | File | Contents |
