@@ -7,8 +7,11 @@ and next actions are in the newest handoff ([`docs/Stamp-S3B_HANDOFF.md`](docs/S
 - **Dale** — owner.
 - **Claudius Maximus** — general overseer of Dale's projects; works for Dale only. It may act on behalf of
   any agent here (read, branch, push, comment, open or merge PRs) within this file's rules.
-- A **standalone hardware project** (Dale, 2026-12-02): kept separate from the Cardputer ADV clone, ReduxOS
-  and other projects. Shared support from **Custom Hardware Design**. Roles: to define.
+- A **standalone hardware + firmware project** (Dale, 2026-12-02): kept separate from the Cardputer ADV clone,
+  ReduxOS and other projects. **Firmware mods are part of the plan**: any firmware that uses the FPC display
+  needs a "conversion" (build profile) or an "interpreter" (runtime pin layer); see
+  [`docs/firmware-compatibility.md`](docs/firmware-compatibility.md). Shared support from **Custom Hardware Design**.
+  Roles: to define.
 
 ## Project facts
 - An M5Stack Stamp-S3A (S007-V033)–compatible module on the **ESP32-S3-PICO-1-N8R8** (8 MB flash, 8 MB octal
