@@ -36,3 +36,11 @@ Third-party library content in `hardware/lib`:
 - From [m5stack/M5_Hardware](https://github.com/m5stack/M5_Hardware): MIT, © 2021 M5Stack.
 
 See `hardware/lib/README.md` for the per-file sources and changes.
+
+## Licence
+- **Hardware** (KiCad schematics, PCB layouts, project-specific symbols and footprints, mechanical files):
+  [CERN-OHL-S-2.0](LICENSE). Source location: https://github.com/wilcox101-maker/ESP32-S3B-Stamp-Octal-8MB-PSRAM-Variant
+- **Software** (scripts, firmware, build and CI files): [MIT](LICENSE-MIT).
+- **Documentation**: CERN-OHL-S-2.0, together with the hardware it describes.
+- **Third-party library parts keep their own licences:** Espressif symbols and footprints are CC-BY-SA-4.0, and
+  M5Stack `M5_Hardware` parts are MIT. See [`hardware/lib/LICENSES/`](hardware/lib/LICENSES/).
