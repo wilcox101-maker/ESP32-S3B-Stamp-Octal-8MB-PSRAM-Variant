@@ -1,6 +1,6 @@
 # Stamp-S3B — PICO-1 library check + Stamp-S3A measurement list (2026-12-02)
 
-Continues `Stamp-S3B_HANDOFF.md` "Next actions" 1 and 2. Action 3 (schematic) is waiting on the handoff, spec rev A0 and pinmap CSV. Those three files were not attached to this session.
+Continues `Stamp-S3B_HANDOFF.md` "Next actions" 1 and 2. The KiCad 7 library built from these findings is in `hardware/lib` (see its README).
 
 Evidence tags: **[M5]** M5Stack docs/files · **[ESP]** Espressif datasheet/library · **[E]** engineering judgement · **[U]** unverified, needs checking.
 
@@ -32,7 +32,7 @@ Evidence tags: **[M5]** M5Stack docs/files · **[ESP]** Espressif datasheet/libr
 
 ### Not available on N8R8 [ESP]
 Datasheet Table 2-1 note 4: SPICS1 (**G26**, pin 28) and **G33–G37** (pins 38–42) are wired to the octal PSRAM. The symbol still draws pins 38–42 as GPIO, so mark them no-connect in the schematic.
-- **[U]** Check against `Stamp-S3B_pinmap.csv` that no edge pad on the S3A is routed to G26 or G33–37. If one is, it can't stay on the same pad.
+- ~~**[U]** Check against `Stamp-S3B_pinmap.csv` that no edge pad on the S3A is routed to G26 or G33–37.~~ **Checked 2026-12-02:** the edge pads use G0–15 and G39–46 only [M5], so there's no conflict.
 
 ### Findings that affect the design
 1. **G47/G48 run at 3.3 V on N8R8** [ESP]. Their supply is VDD3P3_CPU by default, or VDD_SPI, chosen by eFuse `EFUSE_PIN_POWER_SELECTION`. The 1.8 V warning in the S3 datasheet applies only to R8V/R16V parts. On N8R8 both supplies are 3.3 V, so SCK and MOSI on G47/G48 are 3.3 V either way. The reroute holds.

@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Stamp-S3B")(type "KiCad")(uri "${KIPRJMOD}/lib/Stamp-S3B.kicad_sym")(options "")(descr "Stamp-S3B project symbols (ESP32-S3-PICO-1-N8R8)"))
+)

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Stamp-S3B")(type "KiCad")(uri "${KIPRJMOD}/lib/Stamp-S3B.pretty")(options "")(descr "Stamp-S3B project footprints (PICO-1 LGA-56, M5Stack Stamp-S3 outlines)"))
+)
