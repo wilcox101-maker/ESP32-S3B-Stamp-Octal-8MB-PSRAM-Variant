@@ -1,0 +1,46 @@
+interface,pin,signal,stamp_s3a_gpio,stamp_s3b_net,note
+edge,1,G1,1,GPIO1,
+edge,2,G2,2,GPIO2,
+edge,3,G3,3,GPIO3,
+edge,4,G4,4,GPIO4,
+edge,5,G5,5,GPIO5,
+edge,6,G6,6,GPIO6,
+edge,7,G7,7,GPIO7,
+edge,8,G8,8,GPIO8,
+edge,9,G9,9,GPIO9,
+edge,10,G10,10,GPIO10,
+edge,11,GND,,GND,
+edge,12,G11,11,GPIO11,
+edge,13,5V,,VIN_5V,
+edge,14,G12,12,GPIO12,
+edge,15,G13,13,GPIO13,
+edge,16,G14,14,GPIO14,
+edge,17,G15,15,GPIO15,
+edge,18,GND,,GND,
+edge,19,G39,39,GPIO39,MTCK
+edge,20,G0,0,GPIO0,BOOT strap + button + 10k pull-up
+edge,21,G40,40,GPIO40,MTDO
+edge,22,EN,,CHIP_PU,also drives DISP_RST via 1k on S3B
+edge,23,G41,41,GPIO41,MTDI
+edge,24,G44,44,GPIO44,U0RXD
+edge,25,G42,42,GPIO42,MTMS
+edge,26,G43,43,GPIO43,U0TXD via 510R
+edge,27,G46,46,GPIO46,strap; must not be high at boot
+edge,28,3V3,,VDD_3V3,
+edge,29,USB_DU_N test pad,,USB_DU_N,unverified
+edge,30,USB_DU_P test pad,,USB_DU_P,unverified
+fpc,1,DISP_CS,37,GND via 0R (alt GPIO18),changed
+fpc,2,VDD_3V3,,VDD_3V3,
+fpc,3,DISP_SCK,36,GPIO47,changed
+fpc,4,DISP_MOSI,35,GPIO48,changed
+fpc,5,DISP_RS,34,GPIO45,changed; strap; 10k pull-down
+fpc,6,DISP_RST,33,CHIP_PU via 1k,changed
+fpc,7,GND,,GND,
+fpc,8,BL_3V3,38 (AW35122 EN),BL_3V3 (AW35122 EN = GPIO38),unchanged
+fpc12,9,GPIO16,16,GPIO16,unchanged
+fpc12,10,GPIO17,17,GPIO17,unchanged
+fpc12,11,GPIO18,18,GPIO18,unchanged (used as CS in option CS-G)
+fpc12,12,VIN_5V,,VIN_5V,
+onboard,LED,WS2812B-2020 DI,21,GPIO21,VDD = BL_3V3
+onboard,USB,D+/D-,19/20,GPIO19/20,native USB
+internal,PSRAM/flash,octal bus,,GPIO26-37,not routed
