@@ -101,7 +101,7 @@
 10. ~~**JW5712 (U4):**~~ **Resolved:** replaced by TPS62840YBGR (D9 rev B). Old note: WLCSP8, 1.6 × 0.9 mm per JoulWatt.
     - Ball map not found in any datasheet we could reach. Schematic pin numbers 1–8 are placeholders.
     - Not found at LCSC.
-    - Decide: get the datasheet, or switch to a stocked ultra-low-Iq buck (needs Dale's OK; changes D9).
+    - Decide: get the datasheet, or switch to a stocked ultra-low-Iq buck (needs the owner's OK; changes D9).
 11. ~~**AW35122FDR (U2):**~~ **Resolved 2026-12-02** from the Awinic datasheet (LCSC C5125911):
     - Terminals in top view: A1 OUT, A2 IN, B1 GND, B2 EN. EN has a 7.1 MΩ internal pull-down; VIH is 1.2 V.
     - Land: 4 × Ø0.23 mm NSMD pads at 0.5 mm pitch.
@@ -137,7 +137,7 @@
       - The bottom side under J2 is now usable; only J2's tab and peg holes block it.
     - ~~**Still open:** the U2/J1/J3 footprints.~~ **Done 2026-12-02:** all three from manufacturer drawings (items 11, 12).
 
-**Requests (Claudius / Dale), 2026-12-02.** ~~These need web access that waited on an approval.~~ **All three answered 2026-12-02** (items 11, 12):
+**Requests (Claudius / the owner), 2026-12-02.** ~~These need web access that waited on an approval.~~ **All three answered 2026-12-02** (items 11, 12):
 1. AW35122FDR datasheet (LCSC C5125911, `lcsc.com/datasheet/C5125911.pdf`): pin numbers for VIN/VOUT/EN/GND and the FCDFN 1×1-4L land pattern.
 2. HDGC 0.5K-HX-8PWB (C2919492) and 0.5K-HX-12PWB drawings: pad pitch/size, mounting tabs, body outline. Needed for the J3/J1 footprints.
 3. An LCSC/JLC-stocked 0402 or 0603 USB 2.0 common-mode choke with its pin-out (L5), and a 4.0 × 3.0 × 2.0 mm tactile switch (S1).

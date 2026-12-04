@@ -1,8 +1,8 @@
 # Firmware compatibility plan: "conversion" and "interpreter"
 
-**Decision (Dale, 2026-12-02 00:27 ET):** "Firmware mods are part of the plan. Any developments going forward
+**Decision (the owner, 2026-12-02 00:27 ET):** "Firmware mods are part of the plan. Any developments going forward
 require 'conversion' or an interpreter."
-**Clean room (Dale, 2026-12-02 00:30 ET):** "Clean-room approach."
+**Clean room (the owner, 2026-12-02 00:30 ET):** "Clean-room approach."
 **Status:** plan only [E]; nothing built or tested.
 
 ## Why firmware has to change
@@ -46,7 +46,7 @@ GPL binary). Hardware sources are open too: `m5stack/M5_Hardware` is MIT-license
 are reused with attribution.
 
 ## First targets
-To be named by Dale. Each one becomes a row here: firmware, path (1, 2 or 3), owner repo, status.
+To be named by the owner. Each one becomes a row here: firmware, path (1, 2 or 3), owner repo, status.
 
 | Firmware | Path | Owner repo | Status |
 |---|---|---|---|
