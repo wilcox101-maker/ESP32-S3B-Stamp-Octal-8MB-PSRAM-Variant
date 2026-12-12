@@ -1,13 +1,13 @@
 # Rules for AI collaborators — Stamp-S3B
 
-Dale owns the project. Project detail lives in [`README.md`](README.md) and [`docs/`](docs/); the current state
+The owner owns the project. Project detail lives in [`README.md`](README.md) and [`docs/`](docs/); the current state
 and next actions are in the newest handoff ([`docs/Stamp-S3B_HANDOFF.md`](docs/Stamp-S3B_HANDOFF.md)).
 
 ## Place in the org
-- **Dale** — owner.
-- **Claudius Maximus** — general overseer of Dale's projects; works for Dale only. It may act on behalf of
+- **Owner** — owns the project and holds final say.
+- **Claudius Maximus** — general overseer of the owner's projects; works for the owner only. It may act on behalf of
   any agent here (read, branch, push, comment, open or merge PRs) within this file's rules.
-- A **standalone hardware + firmware project** (Dale, 2026-12-02): kept separate from the Cardputer ADV clone,
+- A **standalone hardware + firmware project** (the owner, 2026-12-02): kept separate from the Cardputer ADV clone,
   ReduxOS and other projects. **Firmware mods are part of the plan**: any firmware that uses the FPC display
   needs a "conversion" (build profile) or an "interpreter" (runtime pin layer); see
   [`docs/firmware-compatibility.md`](docs/firmware-compatibility.md). Shared support from **Custom Hardware Design**.
@@ -22,7 +22,7 @@ and next actions are in the newest handoff ([`docs/Stamp-S3B_HANDOFF.md`](docs/S
 - **Evidence tags stay honest:** every design fact carries its source tag ([M5], [ESP], [E], [U]); an
   estimate or unverified item is never promoted without a datasheet citation or a measurement.
 - **Copy, don't redraw:** footprints and outline come from M5Stack's KiCad files and Espressif's land pattern.
-- **Dale decides** anything irreversible (eFuse burns such as `set_flash_voltage`, fab orders, spending) and
+- **The owner decides** anything irreversible (eFuse burns such as `set_flash_voltage`, fab orders, spending) and
   the rule files (`AGENTS.md`, `CLAUDE.md`).
 - **No secrets, ever.** No personal information in this public repo.
 - **Brevity:** result first, at most 5 lines unless the work needs more.
