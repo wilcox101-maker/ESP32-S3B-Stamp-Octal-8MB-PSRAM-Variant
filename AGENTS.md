@@ -1,12 +1,12 @@
 # Rules for AI collaborators — Stamp-S3B
 
 The owner owns the project. Project detail lives in [`README.md`](README.md) and [`docs/`](docs/); the current state
-and next actions are in the newest handoff ([`docs/Stamp-S3B_HANDOFF.md`](docs/Stamp-S3B_HANDOFF.md)).
+and next actions are in the newest handoff ([`docs/Stamp-S3B_HANDOFF.md`](docs/Stamp-S3B_HANDOFF.md)). Rules shared by every project (order of work, evidence, letters, git,
+sessions, lessons learned): Claudius-Maximus `docs/agent-rules.md`; this file's hard rules win.
 
 ## Place in the org
 - **Owner** — owns the project and holds final say.
-- **Claudius Maximus** — general overseer of the owner's projects; works for the owner only. It may act on behalf of
-  any agent here (read, branch, push, comment, open or merge PRs) within this file's rules.
+- **Claudius Maximus** — overseer; may act for any agent here within this file's rules.
 - A **standalone hardware + firmware project** (the owner, 2026-12-02): kept separate from the Cardputer ADV clone,
   ReduxOS and other projects. **Firmware mods are part of the plan**: any firmware that uses the FPC display
   needs a "conversion" (build profile) or an "interpreter" (runtime pin layer); see
