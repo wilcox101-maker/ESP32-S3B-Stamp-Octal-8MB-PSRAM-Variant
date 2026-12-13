@@ -21,6 +21,9 @@ and next actions are in the newest handoff ([`docs/Stamp-S3B_HANDOFF.md`](docs/S
 ## Hard rules
 - **Evidence tags stay honest:** every design fact carries its source tag ([M5], [ESP], [E], [U]); an
   estimate or unverified item is never promoted without a datasheet citation or a measurement.
+- **Source first** (the owner, 2026-12-13): before any test, measurement, fix or design choice, read the primary
+  source (M5Stack docs and KiCad files, Espressif datasheets and ESP-IDF source) and check how other boards and
+  projects solved it; cite both. Nothing that rests on a guess runs.
 - **Copy, don't redraw:** footprints and outline come from M5Stack's KiCad files and Espressif's land pattern.
 - **The owner decides** anything irreversible (eFuse burns such as `set_flash_voltage`, fab orders, spending) and
   the rule files (`AGENTS.md`, `CLAUDE.md`).
